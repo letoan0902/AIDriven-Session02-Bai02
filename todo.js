@@ -17,9 +17,20 @@ function fail(message) {
   process.exit(1);
 }
 
+function isRealDate(text) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(text);
+  if (!m) return false;
+  const year = Number(m[1]);
+  const month = Number(m[2]);
+  const day = Number(m[3]);
+  const date = new Date(Date.UTC(year, month - 1, day));
+  return date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day;
+}
+
 function formatLine(task) {
   const box = task.done ? '[x]' : '[ ]';
-  return `#${task.id} ${box} ${task.title}`;
+  const due = task.due ? ` (hạn ${task.due})` : '';
+  return `#${task.id} ${box} ${task.title}${due}`;
 }
 
 function findIndexById(data, idText) {
@@ -29,10 +40,20 @@ function findIndexById(data, idText) {
 }
 
 function cmdAdd(args) {
-  const title = args.join(' ').trim();
+  const words = [...args];
+  let due = null;
+  const at = words.indexOf('--due');
+  if (at !== -1) {
+    const value = words[at + 1];
+    if (value === undefined) fail('Thiếu ngày sau --due (dạng YYYY-MM-DD).');
+    if (!isRealDate(value)) fail(`Hạn không hợp lệ: "${value}". Dạng đúng là YYYY-MM-DD.`);
+    due = value;
+    words.splice(at, 2);
+  }
+  const title = words.join(' ').trim();
   if (title === '') fail('Tên việc không được rỗng.');
   const data = load();
-  const task = { id: data.nextId, title, done: false };
+  const task = { id: data.nextId, title, done: false, due };
   data.tasks.push(task);
   data.nextId += 1;
   save(data);
