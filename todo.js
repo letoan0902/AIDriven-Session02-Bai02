@@ -58,12 +58,24 @@ function cmdDone(args) {
   console.log(`Đã xong #${data.tasks[index].id}: ${data.tasks[index].title}`);
 }
 
+function cmdRename(args) {
+  const data = load();
+  const index = findIndexById(data, args[0]);
+  if (index === -1) fail(`Không có việc #${args[0] || ''}.`);
+  const title = args.slice(1).join(' ').trim();
+  if (title === '') fail('Tên việc không được rỗng.');
+  data.tasks[index].title = title;
+  save(data);
+  console.log(`Đã đổi tên #${data.tasks[index].id}: ${data.tasks[index].title}`);
+}
+
 function main(argv) {
   const [command, ...args] = argv;
   if (command === 'add') cmdAdd(args);
   else if (command === 'list') cmdList();
   else if (command === 'done') cmdDone(args);
-  else fail(`Lệnh không rõ: "${command || ''}". Dùng: add, list, done.`);
+  else if (command === 'rename') cmdRename(args);
+  else fail(`Lệnh không rõ: "${command || ''}". Dùng: add, list, done, rename.`);
 }
 
 main(process.argv.slice(2));
