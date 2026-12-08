@@ -90,13 +90,23 @@ function cmdRename(args) {
   console.log(`Đã đổi tên #${data.tasks[index].id}: ${data.tasks[index].title}`);
 }
 
+function cmdDelete(args) {
+  const data = load();
+  const index = findIndexById(data, args[0]);
+  if (index === -1) fail(`Không có việc #${args[0] || ''}.`);
+  const [task] = data.tasks.splice(index, 1);
+  save(data);
+  console.log(`Đã xóa #${task.id}: ${task.title}`);
+}
+
 function main(argv) {
   const [command, ...args] = argv;
   if (command === 'add') cmdAdd(args);
   else if (command === 'list') cmdList();
   else if (command === 'done') cmdDone(args);
   else if (command === 'rename') cmdRename(args);
-  else fail(`Lệnh không rõ: "${command || ''}". Dùng: add, list, done, rename.`);
+  else if (command === 'delete') cmdDelete(args);
+  else fail(`Lệnh không rõ: "${command || ''}". Dùng: add, list, done, rename, delete.`);
 }
 
 main(process.argv.slice(2));
